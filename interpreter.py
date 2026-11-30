@@ -69,11 +69,17 @@ class Interpreter:
         #         self.create_tab(type.upper(),var)
         for var, type in tdog.items():
             if type.upper() in types:
-                self.initialvars[var.upper()] = firstvals[types[type.upper()]]
+                allvars=var.split(",")
+                for varnov in allvars :
+                    self.initialvars[varnov.upper()] = firstvals[types[type.upper()]]
             elif type.lower() in {"procédure", "procedure"}:
-                self.initialprocedures[var.upper()] = "intdog"
+                allvars=var.split(",")
+                for varnov in allvars :
+                    self.initialprocedures[varnov.upper()] = "intdog"
             elif type.lower() in {"fonction", "function"}:
-                self.initialfuncs[var.upper()] = "intdog"
+                allvars=var.split(",")
+                for varnov in allvars :
+                    self.initialfuncs[varnov.upper()] = "intdog"
 
     class ReturnSignal(Exception):
         def __init__(self, value):
@@ -85,7 +91,7 @@ class Interpreter:
     # Continue dealing with caracs
 
     def verifc(self, x):
-        return type(x) is str and len(x) in {55, 54} and x.endswith(self.cc)
+        return (type(x) is str) and (len(x) in {44, 45}) and (x.endswith(self.cc))
 
     def create_tab(self, typename, tabname):
         standardvalues = {
@@ -191,9 +197,9 @@ class Interpreter:
             right = self.evaluate(node[5])
 
             def comp(op, x, y):
-                if op == "≤":
+                if op == "<=":
                     return x <= y
-                elif op == "≥":
+                elif op == ">=":
                     return x >= y
                 elif op == "<":
                     return x < y
@@ -208,10 +214,23 @@ class Interpreter:
             return comp(operator1, left, middle) and comp(operator2, middle, right)
         elif kind=="in" :
             tocheck=self.evaluate(node[1])
+            banana="a"
+            if not((type(tocheck) in int) or (type(tocheck) is str and len(tocheck)==1)):
+                raise AlgoTNError("On ne peut faire in que sur des entiers ou des caractères")
+            elif type(tocheck) in int :
+                banana=0
             listrec=node[2]
             checklist=[]
+            x=0
             for i in listrec :
-                checklist.append(self.evaluate(i))
+                x=self.evaluate(i)
+                if not((type(x) in int) or (type(x) is str and len(x)==1)):
+                    raise AlgoTNError("On ne peut faire in que sur des entiers ou des caractères")
+                if type(x) is int and banana!=0 :
+                    raise AlgoTNError("On ne peut faire in que sur des entiers ou des caractères")
+                elif type(x) is str and banana==0 :
+                    raise AlgoTNError("On ne peut faire in que sur des entiers ou des caractères")
+                checklist.append(x)
             return tocheck in checklist
         elif kind == "logic":
             left = self.evaluate(node[2])
@@ -260,9 +279,9 @@ class Interpreter:
                 if len(node[2]) != 1:
                     raise AlgoTNError("La fonction ABS accepte exactement 1 paramètre")
                 return abs(self.evaluate(node[2][0]))
-            elif name.upper() in {"RACINE_CARREE", "RACINE_CARRÉE"}:
+            elif name.upper() in {"RACINECARREE", "RACINECARRÉ","RACINECARRE", "RACINECARRÉE"}:
                 if len(node[2]) != 1:
-                    raise AlgoTNError("La fonction Racine_Carrée accepte exactement 1 paramètre")
+                    raise AlgoTNError("La fonction RacineCarrée accepte exactement 1 paramètre")
                 return sqrt(self.evaluate(node[2][0]))
             elif name.upper() == "CONVCH":
                 if len(node[2]) != 1:
@@ -342,7 +361,7 @@ class Interpreter:
                 argument = self.evaluate(node[2][0])
                 if not (type(argument) is float):
                     raise AlgoTNError("La fonction ent attend un réel")
-                return argument//1
+                return int(argument)
             elif name.upper() =="ARRONDI":
                 if len(node[2])!=1:
                     raise AlgoTNError("La fonction ARRONDI accepte exactement un paramètre")
@@ -648,7 +667,7 @@ class Interpreter:
             if node[1] in self.variables:
                 if self.verifc(self.variables[node[1]]):
                     if type(self.evaluate(node[2])) is str and len(self.evaluate(node[2])) != 1:
-                        raise AlgoTNError("Cractère pas plus que longeur 1")
+                        raise AlgoTNError("Caractère pas plus que longeur 1")
                     else:
                         self.variables[node[1]] = self.evaluate(node[2]) + self.cc
                 elif type(self.evaluate(node[2])) != type(self.variables[node[1]]):
@@ -660,7 +679,7 @@ class Interpreter:
                 value = self.evaluate(node[2])
                 if self.verifc(inival):
                     if len(value) == 1:
-                        self.variables[node[1]] = value + self.cc
+                        self.variables[node[1]]=value+self.cc
                     else:
                         raise AlgoTNError("La longeur d'un caractère ne peut pas dépasser 1")
                 elif type(value) != type(inival):

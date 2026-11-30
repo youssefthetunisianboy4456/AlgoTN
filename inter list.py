@@ -33,10 +33,10 @@ menu_symboles = QMenu(window)
 
 operateurs = [
     ("∈", "Appartient à", "Ctrl+E"),
-    ("≠", "Différent", "Ctrl+="),
+    ("≠", "Différent", "Ctrl+!"),
     ("≥", "Supérieur ou égal", "Ctrl+Shift+<"),
     ("≤", "Inférieur ou égal", "Ctrl+<"),
-    ("←", "Affectation", 'Ctrl+"')
+    ("←", "Affectation", 'Ctrl+=')
 ]
 
 def inserer_symbole(symbole):
@@ -340,10 +340,10 @@ def execute_code():
             "\nERREUR : " + str(error)
         )
 
-     #except Exception as error:
-      #  window.ConsoleOutput.appendPlainText(
-       #    "\nERREUR INTERNE : " + str(error)
-        #)
+    except Exception as error:
+        window.ConsoleOutput.appendPlainText(
+            "\nERREUR INTERNE : " + str(error)
+        )
 
     finally:
         builtins.input = old_input

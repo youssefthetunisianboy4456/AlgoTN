@@ -23,7 +23,8 @@ class Parser:
         raise AlgoTNError(message, self.line_number())
     def first_token(self):
         return self.tokens[self.pos]
-
+    def second_token(self) :
+        return self.tokens[self.pos+1]
     def removefirst(self, expected):
         current = self.first_token()
 
@@ -69,6 +70,17 @@ class Parser:
                                     else :
                                         raise AlgoTNError("Seul Êcrire peut avoir le paramètre fin")
                         self.removefirst("RPAR")
+                        if name.lower() in {"écrire","ecrire"} and self.first_token()[0]=="NEWLINE" and self.second_token()==["IDENTIFIER","LIRE"] :
+                            self.removefirst("NEWLINE")
+                            name="LIRE"
+                            self.removefirst("IDENTIFIER")
+                            self.removefirst("LPAR")
+                            extracted=self.logic()
+                            self.removefirst("RPAR")
+                            params2=[extracted]
+                            for i in params :
+                                params2.append(i)
+                            params=params2
                         if self.first_token()[0]=="COMMA" :
                             self.removefirst("COMMA")
                             if name.lower() not in {"écrire","ecrire"} or self.first_token()[0]!="IDENTIFIER" or self.first_token()[1].lower() not in {"lire"}:
@@ -170,14 +182,21 @@ class Parser:
                 node=("compare", left,node,middle)
         elif self.first_token()[0]=="IN":
             self.removefirst("IN")
-            self.removefirst("LMO3")
+            x=""
+            if self.first_token()[0]=="LMO3":
+                x="MO3"
+            elif self.first_token()[0]=="LMO":
+                x="MO"
+            else :
+                raise AlgoTNError("L'appartenance ne peut être faite que avec des [] et des \{\}")
+            self.removefirst("L"+x)
             params = []
             while True:
                     params.append(self.logic())
                     if self.first_token()[0] != "COMMA":
                         break
                     self.removefirst("COMMA")
-            self.removefirst("RMO3")
+            self.removefirst("R"+x)
             node=("in",node,params)
         return node
     #--------------------logic------------------------------------------------------------
@@ -254,8 +273,7 @@ class Parser:
             "to": "à",
             "until": "JUSQU'A",
             "while": "TANT QUE",
-            "pa": "@",
-            "tdol":"TDOL"
+            "pa": "@"
         }
         if current!=["KEYWORD",expected] :
              self.error( f"Mot-clé {kre[expected.lower()]}, reçu {current}" )
@@ -269,7 +287,7 @@ class Parser:
         self.removekeyword("then")
         self.removefirst("NEWLINE")
 
-        insideif=self.parse_block({"else","end"})
+        insideif=self.parse_block({"else","end","endif"})
         conditions=[]
         executions=[]
         while self.first_token()==["KEYWORD","else"] :
@@ -284,9 +302,13 @@ class Parser:
                 self.removefirst("NEWLINE")
                 conditions.append("else_condition")
                 executions.append(self.parse_block({"end"}))
-        self.removekeyword("end")
-        self.removekeyword("if")
-
+        if self.first_token()==["KEYWORD","end"] :
+            self.removekeyword("end")
+            self.removekeyword("if")
+        elif self.first_token()==["KEYWORD","endif"] :
+                    self.removekeyword("endif")
+        else :
+            raise AlgoTNError("Vous avez oublié fin")
         return("if",condition,insideif,conditions,executions)
     def parse_while(self) :
         self.removekeyword("while")
@@ -296,12 +318,18 @@ class Parser:
         self.removekeyword("procede")
         self.removefirst("NEWLINE")
 
-        insidewhile=self.parse_block({"end"})
+        insidewhile=self.parse_block({"end","endwhile","endwhileq"})
 
-        
-        self.removekeyword("end")
-        self.removekeyword("while")
-
+        if self.first_token()==["KEYWORD","end"]:
+            self.removekeyword("end")
+            self.removekeyword("while")
+        elif self.first_token()==["KEYWORD","endwhile"] :
+            self.removekeyword("endwhile")
+        elif self.first_token()==["KEYWORD","endwhileq"] :
+                    self.removekeyword("endwhileq")
+                    self.removekeyword("que")
+        else :
+            raise AlgoTNError("Vous avez oublié fin")
         return("while",condition,insidewhile)
     def parse_repeat(self) :
         self.removekeyword("repeat")
@@ -335,10 +363,14 @@ class Parser:
         self.removekeyword("procede")
         self.removefirst("NEWLINE")
 
-        insidefor = self.parse_block({"end"})
-
-        self.removekeyword("end")
-        self.removekeyword("for")
+        insidefor = self.parse_block({"end","endfor"})
+        if self.first_token()==["KEYWORD","end"]:
+            self.removekeyword("end")
+            self.removekeyword("for")
+        elif self.first_token()==["KEYWORD","endfor"] :
+            self.removekeyword("endfor")
+        else :
+            raise AlgoTNError("Vous avez oublié fin")
 
         return ("for", ("variable",counter) , params, insidefor)
     #--------------------------end-nests--------------------------------------

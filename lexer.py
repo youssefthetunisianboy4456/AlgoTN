@@ -41,6 +41,12 @@ def tokenize(code) :
                 name += code[pos]
                 pos += 1
             keywords = {
+                "FINSI":"endif",
+                "FINPOUR": "endfor",
+                "FINTANTQUE":"endwhile",
+                "FINTANT":"endwhileq",
+                "QUE":"que",
+                "TANTQUE":"while",
                 "SI": "if",
                 "SINON": "else",
                 "FIN": "end",
