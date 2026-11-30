@@ -740,7 +740,9 @@ class Interpreter:
             self.variables[name] = a
             if len(params) == 3:
                 x = self.evaluate(params[2])
-                if x != 0:
+                if x==1 :
+                    raise AlgoTNError('Si vous ajoutez Pas=... il ne faut pas que ... soit 1')
+                elif x != 0:
                     pas = x
                 else:
                     raise AlgoTNError("Pas égal à 0")
